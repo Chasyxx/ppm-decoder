@@ -105,6 +105,7 @@ function posNCD(input, ibase) {
 async function main() {
   /** @type HTMLCanvasElement */
   const eFFT = document.getElementById('fft');
+  const eFFTC = document.getElementById('fft-container');
   const ctx = eFFT.getContext('2d');
   /** @type HTMLInputElement */
   const eTVToggle = document.getElementById('tvtoggle');
@@ -189,9 +190,9 @@ async function main() {
     const micNode = audioContext.createMediaStreamSource(micStream);
     micNode.connect(processor);
     processor.port.addEventListener('message', function (e) {
-      if (lastHeight !== eFFT.clientHeight) {
-        lastHeight = eFFT.clientHeight;
-        eFFT.height = Math.max(1,eFFT.clientHeight/2);
+      if (lastHeight !== eFFTC.clientHeight) {
+        lastHeight = eFFTC.clientHeight;
+        eFFT.height = eFFTC.clientHeight*0.9;
         row = 0;
       }
       const imagedata = ctx.getImageData(0, row, eFFT.width, 1);
@@ -205,17 +206,11 @@ async function main() {
           const o2 = Math.max(0, 1 - (1 - o) * 2);
           e.data[carrier * 18 + options] = o;
           patterns[map[carrier * 18 + options]] += e.data[carrier * 18 + options];
-          const i = (carrier * 21 + options) * 8;
+          const i = (carrier * 21 + options) * 4;
           imagedata.data[i] = o2*o2*o2 * 255;
           imagedata.data[i + 1] = o2*o2 * 255;
           imagedata.data[i + 2] = o2 * 255;
           imagedata.data[i + 3] = 255;
-          if (options < 17) {
-            imagedata.data[i + 4] = 0;
-            imagedata.data[i + 5] = 0;
-            imagedata.data[i + 6] = 0;
-            imagedata.data[i + 7] = 255;
-          }
         }
       }
       let pmax = Math.max(...patterns);
@@ -223,19 +218,16 @@ async function main() {
       const pm = 1 / (pmax - pmin);
       for (let pattern = 0; pattern < 18; pattern++) {
         const o = Math.max(0, 1 - (1 - (patterns[pattern] - pmin) * pm) * 1.1);
-        const i = (212 + pattern) * 8;
+        const i = (213 + pattern) * 4;
         imagedata.data[i] = 255 - o*o*o * 255;
         imagedata.data[i + 1] = 255 - o*o * 255;
         imagedata.data[i + 2] = 255 - o * 255;
         imagedata.data[i + 3] = 255;
-        if (pattern < 17) {
-          imagedata.data[i + 4] = 255;
-          imagedata.data[i + 5] = 255;
-          imagedata.data[i + 6] = 255;
-          imagedata.data[i + 7] = 255;
-        }
       }
+      imagedata.data[212 * 4] = imagedata.data[212 * 4 + 1] = imagedata.data[212 * 4 + 2] = imagedata.data[212 * 4 + 3] = 255;
+        imagedata.data[231 * 4] = imagedata.data[231 * 4 + 1] = imagedata.data[231 * 4 + 2] = imagedata.data[231 * 4 + 3] = 255;
       ctx.putImageData(imagedata, 0, row);
+      row = (row+1) % eFFT.height;
       let symbol = patterns.indexOf(pmax);
       if (symbol < 0) symbol = 0;
       if (timer < 1) {
@@ -253,7 +245,6 @@ async function main() {
                 eHistory.removeChild(eHistory.children.item(eHistory.children.length - 1));
               }
               addRow('( Got sync )', map);
-              row++;
               avoidPreSyncPrint = true;
             }
             tick = 11;
@@ -278,7 +269,6 @@ async function main() {
         let rawText = '';
         let majorityHTML = '';
         let majorityText = '';
-        // let majoritySymbols = 0;
         for (let i1 = 0; i1 < 12; i1++) {
           let patterns = Array(18).fill(0);
           for (let i2 = 0; i2 < 5; i2++) {
@@ -292,7 +282,6 @@ async function main() {
             majorityText += map2[decoded[i1]];
             majorityHTML += '<span class="gr">?</span>';
           } else {
-            // if (i1 != 3 && i1 != 11) majoritySymbols++;
             rawText += map2[decoded[i1]];
             rawHTML += `<${cur} class="${decoded[i1] == patterns.indexOf(pmax) ? "g" : "y"}">${map2[decoded[i1]]}</${cur}>`;
             majorityText += map2[patterns.indexOf(pmax)];
@@ -313,9 +302,6 @@ async function main() {
           }
         }
         eDecoder.innerHTML = rawHTML;
-        row++
-        if (tick > 10&&hasSync) row++;
-        row = row % eFFT.height;
         tick = (tick + 1) % 12;
         tick2++;
       }
@@ -326,7 +312,6 @@ async function main() {
       lastSymbol = symbol;
     });
     eTVToggle.addEventListener('change', function () {
-      // processor.port.postMessage({ 'tvToggle': eTVToggle.checked });
       processor.port.postMessage({ 'tvToggle': +eTVToggle.value });
     });
     processor.port.start();

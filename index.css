@@ -23,10 +23,11 @@ output {
 #fft-container {
     width: max-content;
     flex-grow: 1;
+    overflow: hidden;
 }
 
 #fft {
-    width: 459px;
+    width: 232px;
     height: 100%;
 }
 
@@ -110,7 +111,7 @@ footer, .statusbar label {
     background-color: var(--green);
 }
 
-@media (width < 50em) {
+@media (width < 40em) {
     #rightbox {
         display: none;
     }
