@@ -102,6 +102,8 @@ function posNCD(input, ibase) {
   return output;
 }
 
+let idFormat = 'hex';
+
 async function main() {
   /** @type HTMLCanvasElement */
   const eFFT = document.getElementById('fft');
@@ -119,6 +121,9 @@ async function main() {
   const eDecoded = document.getElementById('decoded');
   const eHistory = document.getElementById('history');
   const eCopy = document.getElementById('copyid');
+  /** @type HTMLSelectElement */
+  const eIDFormat = document.getElementById('idformat');
+  idFormat = eIDFormat.value = localStorage.getItem('idformat') ?? eIDFormat.value;
   let row = 0;
   let timer = 0;
   let tick = 0;
@@ -126,6 +131,11 @@ async function main() {
   let syncCounter = 0, hasSync = false;
   let lastFullMajorityDecode = null;
   let lastHeight = 0;
+
+  eIDFormat.addEventListener('change', function () {
+    idFormat = eIDFormat.value;
+    localStorage.setItem('idformat', idFormat);
+  });
 
   eCopy.addEventListener('click', function () {
     if (lastFullMajorityDecode == null) return;
@@ -294,7 +304,11 @@ async function main() {
               const shift1 = parseInt(rawText[5], 16) - parseInt(rawText[1], 16) & 15;
               const shift2 = parseInt(rawText[6], 16) - parseInt(rawText[2], 16) & 15;
               if (shift0 === shift1 && shift1 === shift2 && shift2 !== 0) {
-                eIDSpot.innerText = `${firsthalf}${['N', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'][shift0] ?? 'U'} (${rawText.slice(0, 3)}${rawText.slice(4, 7)})`;
+                switch (idFormat) {
+                  case 'roman': eIDSpot.innerText = `${firsthalf}${['N', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'][shift0] ?? 'U'}`; break;
+                  case 'hex': eIDSpot.innerText = `${rawText.slice(0, 3)}${shift0.toString(16).toUpperCase()}`; default: break;
+                  case 'raw': eIDSpot.innerText = `${rawText.slice(0, 3)}${rawText.slice(4, 7)}`; break;
+                }
                 eTimeIndex.innerText = posNCD(rawText.slice(7, 11), 13);
               }
             }

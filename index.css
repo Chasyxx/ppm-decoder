@@ -95,7 +95,7 @@ dialog {
     column-gap: 1em;
 }
 
-footer, .statusbar label {
+footer, .flexbar label {
     font-size: 0.5em;
     color: var(--gray);
 }

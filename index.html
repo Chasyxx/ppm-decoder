@@ -3,12 +3,12 @@
     <head>
         <link rel="stylesheet" href="./index.css" />
         <script src="./index.js"></script>
-        <title>Nielsen PPM decoder 1.5.2</title>
+        <title>Nielsen PPM decoder 1.6</title>
     </head>
     <body>
         <!--<div id="help-container">-->
         <dialog id="help" closedby="any">
-            <h1>Nielsen PPM CBET decoder 1.5.2</h1>
+            <h1>Nielsen PPM CBET decoder 1.6</h1>
             <button id="start">Open a mic and start</button>
             <hr>
             <p>Nielsen PPM is a "hidden" identifier that can be embedded in a sound signal.
@@ -38,10 +38,22 @@
             <div id="sidebar">
                 <button id="showhelp">Help</button><button id="copyid" disabled>Copy ID</button>
                 <hr>
-                <label for="tvtoggle" class="sml">Frequency offset</label>
-                <input id="tvtoggle" class="smld" type="number" value="0" title="Frequency offset. Meant to be used to decode TV CBET (if that even works or exists)."/>
+                <div class="flexbar">
+                    <div>
+                        <label for="tvtoggle">Frequency offset</label>
+                        <input id="tvtoggle" type="number" value="0" title="Frequency offset. Meant to be used to decode TV CBET (if that even works or exists)."/>
+                    </div>
+                    <div>
+                        <label for="idformat">ID format</label>
+                        <select id="idformat" title="How to format the decoded ID">
+                            <option value="roman">Roman (pre-1.6, eg 2250XIII)</option>
+                            <option selected value="hex">Hex (eg ABCD)</option>
+                            <option value="raw">Raw (including redundant digits, eg ABC789)</option>
+                        </select>
+                    </div>
+                </div>
                 <hr>
-                <div class="flexbar statusbar">
+                <div class="flexbar">
                     <div><label>Sync</label><div class="indicator" id="sync"></div></div>
                     <div><label>ID</label><output id="idspot">...</output></div>
                     <div><label>Time</label><output id="timeindex">...</output></div>
