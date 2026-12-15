@@ -312,7 +312,7 @@
             processor.port.addEventListener('message', function (e) {
               if (lastHeight !== eFFTC.clientHeight) {
                 lastHeight = eFFTC.clientHeight;
-                eFFT.height = eFFTC.clientHeight*0.9;
+                eFFT.height = Math.max(1,eFFTC.clientHeight*0.9);
                 row = 0;
               }
               const imagedata = ctx.getImageData(0, row, eFFT.width, 1);
@@ -538,12 +538,12 @@
 
         registerProcessor("audioProcessor", goertzelProc);
 </script>
-        <title>Nielsen PPM decoder 1.5.1 (packed)</title>
+        <title>Nielsen PPM decoder 1.5.2 (packed)</title>
     </head>
     <body>
         <!--<div id="help-container">-->
         <dialog id="help" closedby="any">
-            <h1>Nielsen PPM CBET decoder 1.5.1 (packed)</h1>
+            <h1>Nielsen PPM CBET decoder 1.5.2 (packed)</h1>
             <button id="start">Open a mic and start</button>
             <hr>
             <p>Nielsen PPM is a "hidden" identifier that can be embedded in a sound signal.

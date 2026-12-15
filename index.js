@@ -192,7 +192,7 @@ async function main() {
     processor.port.addEventListener('message', function (e) {
       if (lastHeight !== eFFTC.clientHeight) {
         lastHeight = eFFTC.clientHeight;
-        eFFT.height = eFFTC.clientHeight*0.9;
+        eFFT.height = Math.max(1,eFFTC.clientHeight*0.9);
         row = 0;
       }
       const imagedata = ctx.getImageData(0, row, eFFT.width, 1);
